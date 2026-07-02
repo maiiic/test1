@@ -1,0 +1,113 @@
+{% extends 'aipo_app/base.html' %}
+
+{% block title %}Attendance Processor{% endblock %}
+
+{% block content %}
+
+<main class="page-wrap">
+    <h1 class="page-title">Attendance Processor</h1>
+
+    <p class="page-subtitle">
+        Upload an attendance sheet and generate a formatted DTR file.<br>
+    </p>
+
+    {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if sheet_url %}
+        <div class="alert alert-success">
+            Attendance Sheet generated successfully! 
+            <a href="{{ sheet_url }}" target="_blank" class="drive-link">📄 Open File</a>
+            <a href="https://drive.google.com/drive/u/0/folders/1RWOA-JJq4WzqVplM-thPtBFNdGZqNChM" target="_blank" class="drive-link">📁 Open Drive Folder</a>
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <h2 class="card-title">Attendance Processing</h2>
+
+        <!-- <div class="processor-tabs">
+            <button type="button" class="tab-btn active" onclick="showTab(event, 'gemini')">
+                Gemini AI
+            </button>
+
+            <button type="button" class="tab-btn" onclick="showTab(event, 'ollama')">
+                Local AI (Ollama)
+            </button>
+        </div> -->
+
+        <div id="gemini-panel" class="processor-panel active">
+            <form method="POST" action="{% url 'upload_gemini' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label class="form-label">Select Template</label>
+                        {% if attendance_templates %}
+                            <select class="form-input" name="template_id">
+                                <option value="">-- No Template (build from scratch) --</option>
+                                {% for t in attendance_templates %}
+                                    <option value="{{ t.id }}">{{ t.name }} — {{ t.project.name }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <p style="font-size: 0.875rem; color: #9ca3af; margin: 0;">
+                                No templates configured. Go to a project and manage its templates first.
+                            </p>
+                            <input type="hidden" name="template_id" value="">
+                        {% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Month 1 Image</label>
+                        <input class="form-input" type="file" name="image1" accept="image/*" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Month 2 Image</label>
+                        <input class="form-input" type="file" name="image2" accept="image/*" required>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Generate Attendance Sheet</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="ollama-panel" class="processor-panel">
+            <form method="POST" action="{% url 'upload_ollama' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="form-label">Attendance Image</label>
+                        <input class="form-input" type="file" name="attendance_image" accept="image/*" required>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                    <button type="submit" class="btn btn-dark">Process Locally</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(event, tabName) {
+    document.querySelectorAll('.processor-panel').forEach(panel => {
+        panel.classList.remove('active');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(button => {
+        button.classList.remove('active');
+    });
+
+    document.getElementById(tabName + '-panel').classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+</script>
+{% endblock %}

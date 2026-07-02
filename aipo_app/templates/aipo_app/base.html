@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}AIPO System{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    {% if request.user.is_authenticated %}
+    <header class="topbar">
+        <button class="hamburger" id="sidebarToggle" type="button" aria-label="Open menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <span class="brand-mark">AIPO</span>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="overlay" id="modalOverlay" onclick="closeProjectModal()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title">AIPO System</span>
+            <button class="sidebar-close" id="closeSidebar" type="button">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="compose-btn" onclick="openProjectModal()">
+                + New Project
+            </button>
+            <div class="sidebar-section">Main</div>
+            <a class="sidebar-link" href="{% url 'home' %}">Overview</a>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-section">Recent Projects</div>
+
+            {% if recent_projects %}
+                {% for project in recent_projects %}
+                    <a class="sidebar-link" href="{% url 'project_page' project.id %}">
+                        {{ project.name }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="sidebar-empty">No recent projects yet</div>
+            {% endif %}
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-section">Tools</div>
+            <a class="sidebar-link" href="{% url 'attendance_processor' %}">Attendance Processor</a>
+            <a class="sidebar-link" href="{% url 'reimbursement_upload' %}">Reimbursement Form</a>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-section">Account</div>
+            {% if google_oauth %}
+                {% if google_oauth.linked and not google_oauth.expired %}
+                    <div class="sidebar-google-status sidebar-google-ok">
+                        <span class="sidebar-google-dot"></span>Google Drive connected
+                        {% if google_oauth.email %}<span class="sidebar-google-email">({{ google_oauth.email }})</span>{% endif %}
+                    </div>
+                {% elif google_oauth.linked and google_oauth.expired %}
+                    <div class="sidebar-google-status sidebar-google-warn">
+                        <span class="sidebar-google-dot"></span>Google token expired &mdash;
+                        <a href="{% url 'google_login' %}?process=connect" class="sidebar-google-reconnect">reconnect</a>
+                    </div>
+                {% else %}
+                    <div class="sidebar-google-status sidebar-google-warn">
+                        <span class="sidebar-google-dot"></span>Google Drive not linked &mdash;
+                        <a href="{% url 'google_login' %}?process=connect" class="sidebar-google-reconnect">connect</a>
+                    </div>
+                {% endif %}
+            {% endif %}
+            <a class="sidebar-link sidebar-link-danger logout-link" href="{% url 'logout' %}">Logout</a>
+
+        </nav>
+    </aside>
+
+    <!-- Create Project Modal -->
+    <div class="modal" id="projectModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">New Project</span>
+                <button class="sidebar-close" onclick="closeProjectModal()">✕</button>
+            </div>
+            <form method="post" action="{% url 'home' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="project">
+                <div class="modal-body">
+                    <div class="modal-field">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-input" required>
+                    </div>
+                    <div class="modal-field">
+                        <label class="form-label">Leader</label>
+                        <input type="text" name="leader" class="form-input" required>
+                    </div>
+                    <div class="modal-field">
+                        <label class="form-label">Drive Folder Link</label>
+                        <input type="url" name="drive_folder_url" class="form-input" placeholder="https://drive.google.com/drive/folders/...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeProjectModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if request.user.is_authenticated %}
+    <script>
+    (function () {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        const toggleBtn = document.getElementById("sidebarToggle");
+        const closeBtn = document.getElementById("closeSidebar");
+
+        if (!sidebar || !overlay || !toggleBtn) return;
+
+        function openSidebar() {
+            sidebar.classList.add("active");
+            overlay.classList.add("active");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("active");
+            overlay.classList.remove("active");
+        }
+
+        toggleBtn.addEventListener("click", function () {
+            sidebar.classList.contains("active") ? closeSidebar() : openSidebar();
+        });
+
+        if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+        overlay.addEventListener("click", closeSidebar);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeSidebar();
+                closeProjectModal();
+            }
+        });
+
+        const path = window.location.pathname;
+        document.querySelectorAll(".sidebar-link").forEach(function (link) {
+            if (link.pathname === path) link.classList.add("active");
+        });
+    })();
+
+    function openProjectModal() {
+        document.getElementById("projectModal").classList.add("active");
+        document.getElementById("modalOverlay").classList.add("active");
+    }
+
+    function closeProjectModal() {
+        document.getElementById("projectModal").classList.remove("active");
+        document.getElementById("modalOverlay").classList.remove("active");
+    }
+    </script>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

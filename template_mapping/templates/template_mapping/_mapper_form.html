@@ -1,0 +1,62 @@
+<p style="color:#5f6368;margin:0 0 1.25rem;">
+  Paste your Google Sheet URL and choose a tab. Then click cells in the sheet
+  preview to assign each field — no need to type cell references.
+</p>
+
+<form method="post" style="max-width:560px;">
+  {% csrf_token %}
+  <input type="hidden" name="step" value="fetch">
+  {% if project %}<input type="hidden" name="project_id" value="{{ project.id }}">{% endif %}
+
+  {% if not mapping %}
+  <div class="modal-field">
+    <label class="form-label">Mapping name</label>
+    <input type="text" name="name" class="form-input" value="{{ form_data.name }}"
+           placeholder="e.g. Reimbursement – Main Template" required>
+  </div>
+  {% endif %}
+
+  <div style="margin-bottom:1rem;">
+    <label style="display:block;font-weight:600;margin-bottom:0.25rem;">Template type</label>
+    <select name="template_type" id="templateTypeSelect"
+            style="width:100%;padding:0.5rem;" required>
+      <option value="">— select —</option>
+      {% for value, label in template_types %}
+        <option value="{{ value }}"
+          {% if form_data.template_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="modal-field">
+    <label class="form-label">Google Sheet URL</label>
+    <div style="display:flex;gap:0.5rem;">
+      <input type="url" name="sheet_url" id="sheetUrlInput" class="form-input"
+             value="{{ form_data.sheet_url }}"
+             placeholder="https://docs.google.com/spreadsheets/d/…"
+             required>
+      <button type="button" id="loadTabsBtn"
+              class="btn btn-secondary"
+              style="min-width:115px; white-space:nowrap;">
+        Load Tabs
+      </button>
+    </div>
+    <small style="color:#9ca3af;">Paste the full URL. The Sheet ID is extracted automatically.</small>
+  </div>
+
+  <div class="modal-field">
+    <label class="form-label">Sheet tab</label>
+    <select name="tab_name" id="tabSelect" class="form-input">
+      <option value="">— paste URL and click Load Tabs —</option>
+      {% if form_data.tab_name %}
+        <option value="{{ form_data.tab_name }}" selected>{{ form_data.tab_name }}</option>
+      {% endif %}
+    </select>
+    <span id="tabsStatus" style="font-size:0.85rem;color:#9ca3af;"></span>
+  </div>
+
+  <button type="submit"
+          style="padding:0.5rem 1.25rem;background:#8faee0;color:#fff;border:none;border-radius:4px;cursor:pointer;">
+    Preview Sheet &rarr;
+  </button>
+</form>

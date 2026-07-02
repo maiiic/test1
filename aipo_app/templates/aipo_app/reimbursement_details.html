@@ -1,0 +1,102 @@
+{% extends 'aipo_app/base.html' %}
+{% block title %}Complete Reimbursement{% endblock %}
+
+{% block content %}
+<main class="page-wrap">
+    <h1 class="page-title">Complete Reimbursement Details</h1>
+    <p class="page-subtitle">Review the extracted data and fill in the remaining fields for the IMPACT form.</p>
+    {% if extractor_used == "ollama" %}
+        <div class="alert alert-warning" style="margin-bottom: 16px;">
+            Gemini quota reached — data was extracted using local Ollama instead. Please review carefully.
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <form method="POST" action="{% url 'reimbursement_submit' %}">
+            {% csrf_token %}
+            <input type="hidden" name="template_id" value="{{ template_id }}">
+            
+            <h2 class="card-title" style="margin-top: 0;">General Form Details</h2>
+            <div class="form-grid" style="margin-bottom: 24px;">
+                <div class="form-field">
+                    <label class="form-label">Requested By</label>
+                    <input class="form-input" type="text" name="requested_by" placeholder="e.g., Dana Steffany A. Natiola" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Form Date</label>
+                    <input class="form-input" type="text" name="form_date" placeholder="e.g., October 17, 2025" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Purpose</label>
+                    <input class="form-input" type="text" name="purpose" placeholder="e.g., IMPACT Meetings and Postage Expense" required>
+                </div>
+            </div>
+
+            <hr class="sidebar-divider" style="margin-bottom: 24px;">
+            
+            <h2 class="card-title">Receipt Details (Extracted)</h2>
+            <div class="form-grid" style="margin-bottom: 24px;">
+                <div class="form-field">
+                    <label class="form-label">Receipt Date</label>
+                    <input class="form-input" type="text" name="receipt_date" value="{{ data.receipt_date }}" required>
+                </div>
+                
+                <div class="form-field">
+                    <label class="form-label">MOOE Category</label>
+                    <input class="form-input" list="category-options" name="category" placeholder="Type or select a category..." required>
+                    <datalist id="category-options">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Shop / Merchant</label>
+                    <input class="form-input" type="text" name="shop" value="{{ data.shop }}" placeholder="e.g., Lalamove, Grab" required>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Invoice / Ref.</label>
+                    <input class="form-input" type="text" name="reference" value="{{ data.reference }}" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Amount</label>
+                    <input class="form-input" type="text" name="amount" value="{{ data.amount }}" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Budget Acct. No.</label>
+                    <input class="form-input" type="text" name="budget_acct" placeholder="e.g., 130-078-000">
+                </div>
+            </div>
+
+            <hr class="sidebar-divider" style="margin-bottom: 24px;">
+
+            <h2 class="card-title">Signatories</h2>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label class="form-label">Prepared By (Name)</label>
+                    <input class="form-input" type="text" name="prepared_by_name" placeholder="e.g., Juan Dela Cruz" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Prepared By (Position)</label>
+                    <input class="form-input" type="text" name="prepared_by_position" placeholder="e.g., Project Assistant" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Approved By (Name)</label>
+                    <input class="form-input" type="text" name="approved_by_name" placeholder="e.g., Dr. Maria Santos" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Project Name</label>
+                    <input class="form-input" type="text" name="project_name" placeholder="e.g., IMPACT" required>
+                </div>
+            </div>
+
+            <div class="actions" style="margin-top: 32px;">
+                <a href="{% url 'reimbursement_upload' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Generate Final Sheet</button>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

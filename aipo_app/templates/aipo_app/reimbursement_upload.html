@@ -1,0 +1,62 @@
+{% extends 'aipo_app/base.html' %}
+{% block title %}Receipt Processor{% endblock %}
+
+{% block content %}
+<main class="page-wrap">
+    <h1 class="page-title">Receipts & Reimbursements</h1>
+    <p class="page-subtitle">Upload a receipt to extract data and generate a reimbursement form.</p>
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    {% if sheet_url %}
+        <div class="alert alert-success">
+            Form generated successfully! 
+            <a href="{{ sheet_url }}" target="_blank" class="drive-link">📄 Open File</a>
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <h2 class="card-title">Upload Receipt</h2>
+        <p style="font-size: 0.875rem; color: var(--text-secondary, #6b7280); margin-bottom: 16px;">
+            Uses Gemini AI by default. Automatically switches to local Ollama if Gemini's quota is reached.
+        </p>
+
+        <form method="POST" action="{% url 'reimbursement_process' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-field">
+                    <label class="form-label">Select Template</label>
+                    {% if reimbursement_templates %}
+                        <select class="form-input" name="template_id">
+                            <option value="">-- No Template (use default 123.xlsx) --</option>
+                            {% for t in reimbursement_templates %}
+                                <option value="{{ t.id }}">{{ t.name }} — {{ t.project.name }}</option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <p style="font-size: 0.875rem; color: #9ca3af; margin: 0;">
+                            No templates configured. Go to a project and manage its templates first.
+                        </p>
+                        <input type="hidden" name="template_id" value="">
+                    {% endif %}
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Form Type</label>
+                    <select class="form-input" name="form_type">
+                        <option value="reimbursement">Reimbursement Form</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Receipt File</label>
+                    <input class="form-input" type="file" name="receipt_image" accept="image/*,application/pdf" required>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Scan & Extract Data</button>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

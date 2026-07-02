@@ -1,0 +1,75 @@
+{% extends "aipo_app/base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if step == "preview" %}Map Fields: {{ tab_name }}{% else %}Interactive Mapper{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="padding:1.5rem 2rem; max-width:1400px; margin:0 auto;">
+
+  {# ── breadcrumb ── #}
+  {% if mapping %}
+    <a href="{% url 'template_mapping:mapping_list' mapping.project_id %}" style="font-size:0.875rem;">&larr; Back to Templates</a>
+    <h1 style="margin:0.4rem 0 0.25rem;">Edit Mapping: {{ mapping.name }}</h1>
+  {% elif project %}
+    <a href="{% url 'template_mapping:mapping_list' project.id %}" style="font-size:0.875rem;">&larr; Back to Templates</a>
+    <h1 style="margin:0.4rem 0 0.25rem;">New Template Mapping</h1>
+  {% else %}
+    <h1 style="margin:0 0 0.25rem;">Interactive Template Mapper</h1>
+  {% endif %}
+
+  {% if messages %}
+    {% for message in messages %}
+      <p style="background:#e6f4ea;padding:0.6rem 1rem;border-radius:4px;margin:0.75rem 0;">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  {% if error %}
+    <p style="background:#fce8e6;padding:0.6rem 1rem;border-radius:4px;margin:0.75rem 0;">{{ error }}</p>
+  {% endif %}
+
+  {% if step == "form" %}
+    {% include "template_mapping/_mapper_form.html" %}
+  {% elif step == "preview" %}
+    {% include "template_mapping/_mapper_preview.html" %}
+    {% include "template_mapping/_mapper_modals.html" %}
+  {% endif %}
+
+</div>{# end outer wrapper #}
+{% endblock %}
+
+
+{% block scripts %}
+<link rel="stylesheet" href="{% static 'template_mapping/css/interactive_mapper.css' %}">
+
+{% if step == "form" %}
+<script type="application/json" id="mapper-config">
+{"step": "form", "tabsUrl": "{% url 'template_mapping:fetch_tabs_ajax' %}"}
+</script>
+
+{% elif step == "preview" %}
+<script type="application/json" id="mapper-config">
+{
+  "step":         "preview",
+  "existing":     {{ existing_json|safe }},
+  "csrfToken":    "{{ csrf_token }}",
+  "mappingId":    {% if mapping %}{{ mapping.id }}{% else %}null{% endif %},
+  "listUrl":      "{% if project %}{% url 'template_mapping:mapping_list' project.id %}{% elif mapping %}{% url 'template_mapping:mapping_list' mapping.project_id %}{% else %}/{% endif %}",
+  "sheetUrl":     "{{ sheet_url|escapejs }}",
+  "templateType": "{{ template_type|escapejs }}",
+  "name":         "{{ name|escapejs }}",
+  "projectId":    {% if project %}{{ project.id }}{% elif mapping %}{{ mapping.project_id }}{% else %}null{% endif %},
+  "sheetMeta": {
+    "sheet_id":      "{{ sheet_id|escapejs }}",
+    "tab_name":      "{{ tab_name|escapejs }}",
+    "template_type": "{{ template_type|escapejs }}",
+    "name":          "{{ name|escapejs }}",
+    "project_id":    {% if project %}{{ project.id }}{% elif mapping %}{{ mapping.project_id }}{% else %}null{% endif %}
+  }
+}
+</script>
+{% endif %}
+
+<script src="{% static 'template_mapping/js/interactive_mapper.js' %}"></script>
+{% endblock %}

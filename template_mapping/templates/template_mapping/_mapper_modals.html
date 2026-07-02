@@ -1,0 +1,46 @@
+{# ── custom field modal ── #}
+<div id="custom-field-modal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3>Add Custom Field</h3>
+    <label>
+      Field Name
+      <input type="text" id="custom-field-name" placeholder="e.g. Approval Date">
+    </label>
+    <label>
+      Field Type
+      <select id="custom-field-type">
+        <option value="text">Text</option>
+        <option value="date">Date</option>
+        <option value="currency">Currency</option>
+        <option value="table_column">Table Column (range)</option>
+      </select>
+    </label>
+    <div class="modal-actions">
+      <button type="button" id="custom-field-save" class="modal-btn-primary">Add Field</button>
+      <button type="button" id="custom-field-cancel" class="modal-btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+{# ── edit field modal ── #}
+<div id="rename-field-modal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3>Edit Field</h3>
+    <label>
+      New Name
+      <input type="text" id="rename-field-input" placeholder="New field name">
+    </label>
+      <label>Field Type
+        <select id="rename-field-type">
+          <option value="text">Text</option>
+          <option value="date">Date</option>
+          <option value="currency">Currency</option>
+          <option value="table_column">Table Column (range)</option>
+        </select>
+      </label>
+    <div class="modal-actions">
+      <button type="button" id="rename-field-save" class="modal-btn-primary">Save Changes</button>
+      <button type="button" id="rename-field-cancel" class="modal-btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>

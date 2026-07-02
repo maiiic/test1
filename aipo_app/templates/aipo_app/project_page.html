@@ -1,0 +1,128 @@
+{% extends 'aipo_app/base.html' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<main class="page-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title">{{ project.name }}</h1>
+        </div>
+        <div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+            <a href="{% url 'sync_project_files' project.id %}" class="btn btn-primary">↻ Sync Drive Files</a>
+            <a href="{% url 'template_mapping:mapping_list' project.id %}" class="btn btn-secondary">Manage Templates</a>
+            {% if project.drive_folder_id %}
+            <a href="https://drive.google.com/drive/folders/{{ project.drive_folder_id }}" target="_blank" class="btn btn-secondary">📁 Open Drive</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="card">
+        <h2 class="card-title">Project Details</h2>
+        <div class="info-box">
+            <div class="info-row">
+                <div class="info-label">Leader</div>
+                <div class="info-value">{{ project.leader }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Status</div>
+                <div class="info-value">
+                    {% if project.status == 'ongoing' %}
+                        <span class="status-badge status-active">Ongoing</span>
+                    {% else %}
+                        <span class="status-badge status-inactive">Ended</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date Created</div>
+                <div class="info-value">{{ project.date_created|date:"F d, Y" }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Drive Folder</div>
+                <div class="info-value">
+                    {% if project.drive_folder_id %}
+                        <a href="https://drive.google.com/drive/folders/{{ project.drive_folder_id }}" target="_blank" class="drive-link">Open Folder</a>
+                    {% else %}
+                        <span style="color:#9ca3af;">No Drive folder linked.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div style="margin-bottom:18px;">
+            <h2 class="card-title" style="margin:0;">Drive Files</h2>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="pf-table">
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Category</th>
+                        <th>Last Modified</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr>
+                        <td>{{ file.name }}</td>
+                        <td>
+                            <select name="category" class="form-input" style="height:32px; padding:0 8px; font-size:13px; width:auto;">
+                                <option value="attendance" {% if file.category == "attendance" %}selected{% endif %}>Attendance</option>
+                                <option value="reimbursement" {% if file.category == "reimbursement" %}selected{% endif %}>Reimbursement</option>
+                                <option value="other" {% if file.category == "other" %}selected{% endif %}>Other</option>
+                            </select>
+                        </td>
+                        <td style="color:#6e7d96; font-size:13px;">
+                            {% if file.date_modified %}
+                                {{ file.date_modified|date:"M d, Y g:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ file.web_view_link }}" target="_blank" class="btn btn-dark" style="height:32px; padding:0 12px; font-size:12px;">Open</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:2rem; color:#9ca3af;">
+                            No files synced yet. Click "↻ Sync Drive Files" to load files from Drive.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script>
+document.querySelectorAll('.mp-status-tab[data-cat]').forEach(tab => {
+    tab.addEventListener('click', function () {
+        const cat = this.dataset.cat;
+        const url = new URL(window.location.href);
+        if (cat) {
+            url.searchParams.set('category', cat);
+        } else {
+            url.searchParams.delete('category');
+        }
+        window.location.href = url.toString();
+    });
+});
+</script>
+{% endblock %}
